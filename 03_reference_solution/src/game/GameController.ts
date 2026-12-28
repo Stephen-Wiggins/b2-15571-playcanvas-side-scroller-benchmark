@@ -133,7 +133,7 @@ export class GameController {
   start(): void {
     this.lastTs = performance.now();
     const loop = (ts: number) => {
-      const elapsedSec = Math.min(0.08, Math.max(0, (ts - this.lastTs) / 1000));
+      const elapsedSec = Math.min(0.2, Math.max(0, (ts - this.lastTs) / 1000));
       this.lastTs = ts;
       this.accumSec += elapsedSec;
       while (this.accumSec >= this.fixedDtSec) {

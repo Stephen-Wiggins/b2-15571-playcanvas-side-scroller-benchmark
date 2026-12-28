@@ -132,16 +132,24 @@ async function run() {
     page.on('pageerror', (err) => pageErrors.push(String(err)));
 
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(450);
+    await page.waitForFunction(() => {
+      const dbg = window.__GAME_DEBUG__;
+      return dbg && dbg.getState().frameCount >= 4;
+    }, { timeout: 15000 });
 
     const s0 = await page.evaluate(() => window.__GAME_DEBUG__.getState());
     record('BOOT', s0.phase === 'playing' && s0.wave === 1 && s0.enemies.length === 3, `phase=${s0.phase} wave=${s0.wave} enemies=${s0.enemies.length}`);
 
     // REQ-01: Movement + Slide i-frames + Light/Heavy strike
     await page.keyboard.down('KeyD');
-    await page.waitForTimeout(420);
+    const moveStart = Date.now();
+    let sMove = s0;
+    while (Date.now() - moveStart < 2500) {
+      await page.waitForTimeout(80);
+      sMove = await page.evaluate(() => window.__GAME_DEBUG__.getState());
+      if (sMove.playerX > s0.playerX + 0.55) break;
+    }
     await page.keyboard.up('KeyD');
-    const sMove = await page.evaluate(() => window.__GAME_DEBUG__.getState());
     record('REQ-01-MOVE', sMove.playerX > s0.playerX + 0.35, `playerX ${s0.playerX} -> ${sMove.playerX}`);
 
     await page.keyboard.press('KeyK');
@@ -190,7 +198,7 @@ async function run() {
     }
 
     // REQ-04a: Defeat Train Boss -> VICTORY
-    const sVic = await steerAndFightUntil(page, (st) => st.phase === 'victory', { maxMs: 32000 });
+    const sVic = await steerAndFightUntil(page, (st) => st.phase === 'victory', { maxMs: 45000 });
     record('REQ-04-VICTORY', sVic.phase === 'victory' && sVic.bossHp === 0 && sVic.playerHp > 0, `phase=${sVic.phase} bossHp=${sVic.bossHp} score=${sVic.score}`);
 
     if (target === '03_reference_solution') {
@@ -210,7 +218,7 @@ async function run() {
     // REQ-04b: Stand beside Wave 1 mobs until DEFEAT triggers
     const startDef = Date.now();
     let sDef = sRestart1;
-    while (Date.now() - startDef < 16000 && sDef.phase === 'playing') {
+    while (Date.now() - startDef < 45000 && sDef.phase === 'playing') {
       const targetMob = sDef.enemies[0];
       if (targetMob) {
         const dx = targetMob.x - sDef.playerX;

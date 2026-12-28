@@ -11,7 +11,7 @@
     {
       "id": "REQ-01-MOVE",
       "pass": true,
-      "detail": "playerX -4.2 -> -3.3"
+      "detail": "playerX -4.2 -> -2.85"
     },
     {
       "id": "REQ-01-SLIDE",
@@ -21,7 +21,7 @@
     {
       "id": "REQ-01-STRIKE",
       "pass": true,
-      "detail": "hpSum 150->73 energy=65"
+      "detail": "hpSum 150->60 energy=80"
     },
     {
       "id": "REQ-02-WAVE2",
@@ -62,5 +62,5 @@
   "consoleErrors": [],
   "pageErrors": [],
   "glBackend": "webgl2-playcanvas",
-  "checkedAt": "2026-12-28T01:43:00.401Z"
+  "checkedAt": "2026-12-28T01:47:53.237Z"
 }
