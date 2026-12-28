@@ -1,0 +1,37 @@
+{
+  "gameId": "cybermetro-strike-15571",
+  "engine": "PlayCanvas 2.25.0",
+  "difficulty": "困难",
+  "criteria": [
+    {
+      "id": "RUB-01",
+      "category": "visual_and_controls",
+      "check": "PlayCanvas 3D neon subway platform renders cleanly under SwiftShader headless Chromium; WASD moves across X/Z lane bounds and Shift/K slide dodge activates 360ms invincibility aura.",
+      "passCondition": "isInvincible === true during slide AND consoleErrors === 0"
+    },
+    {
+      "id": "RUB-02",
+      "category": "wave_progression",
+      "check": "Clearing all Wave 1 enemies reliably unlocks and spawns Wave 2 Riot Enforcers, and clearing Wave 2 spawns Wave 3 Terminal Metro Express Boss.",
+      "passCondition": "wave advances 1 -> 2 -> 3 and train_boss spawns with bossHp === 260"
+    },
+    {
+      "id": "RUB-03",
+      "category": "super_invulnerability",
+      "check": "Triggering Overdrive Super at 100 energy deducts 100 energy, deals AoE burst damage, and maintains locked invulnerability so mobs cannot interrupt.",
+      "passCondition": "energy === 0 && superUsedCount >= 1 && isInvincible === true && superInterruptedCount === 0"
+    },
+    {
+      "id": "RUB-04",
+      "category": "dual_endgame",
+      "check": "Defeating Wave 3 Train Boss reaches VICTORY overlay; depleting player HP to 0 reaches DEFEAT overlay with matching telemetry.",
+      "passCondition": "both phase === 'victory' and phase === 'defeat' verified"
+    },
+    {
+      "id": "RUB-05",
+      "category": "restart_cleanliness",
+      "check": "Pressing R / Play Again destroys leftover entities cleanly and resets wave=1, playerHp=120, energy=0, kills=0, score=0.",
+      "passCondition": "activeEntityCount === 4 && consoleErrors === 0 && pageErrors === 0"
+    }
+  ]
+}
