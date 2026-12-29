@@ -1,37 +1,39 @@
 {
-  "gameId": "cybermetro-strike-15571",
-  "engine": "PlayCanvas 2.25.0",
-  "difficulty": "困难",
-  "criteria": [
+  "seed": 6559,
+  "max": 100,
+  "pass": 90,
+  "required": [
+    "R2",
+    "R3",
+    "R4",
+    "R5"
+  ],
+  "scoring": "每项所有条件均满足才得该项分数，总分达标且必选项全过才通过。",
+  "items": [
     {
-      "id": "RUB-01",
-      "category": "visual_and_controls",
-      "check": "PlayCanvas 3D neon subway platform renders cleanly under SwiftShader headless Chromium; WASD moves across X/Z lane bounds and Shift/K slide dodge activates 360ms invincibility aura.",
-      "passCondition": "isInvincible === true during slide AND consoleErrors === 0"
+      "id": "R1",
+      "points": 15,
+      "yes": "角色可辨认，横向与纵深可走位，短按有效，可快速反向，边界无法越过"
     },
     {
-      "id": "RUB-02",
-      "category": "wave_progression",
-      "check": "Clearing all Wave 1 enemies reliably unlocks and spawns Wave 2 Riot Enforcers, and clearing Wave 2 spawns Wave 3 Terminal Metro Express Boss.",
-      "passCondition": "wave advances 1 -> 2 -> 3 and train_boss spawns with bossHp === 260"
+      "id": "R2",
+      "points": 25,
+      "yes": "按住追斩能接近敌人，攻击可用闪避取消，三段连斩可挑空，跳跃追击有命中，重击基础伤害 20，格挡和完美格挡有差异，闪避能免伤，满槽必杀消耗 100 且不被打断"
     },
     {
-      "id": "RUB-03",
-      "category": "super_invulnerability",
-      "check": "Triggering Overdrive Super at 100 energy deducts 100 energy, deals AoE burst damage, and maintains locked invulnerability so mobs cannot interrupt.",
-      "passCondition": "energy === 0 && superUsedCount >= 1 && isInvincible === true && superInterruptedCount === 0"
+      "id": "R3",
+      "points": 25,
+      "yes": "三阵自动衔接，第二阵四人，鬼将能冲锋、挥斩和震地"
     },
     {
-      "id": "RUB-04",
-      "category": "dual_endgame",
-      "check": "Defeating Wave 3 Train Boss reaches VICTORY overlay; depleting player HP to 0 reaches DEFEAT overlay with matching telemetry.",
-      "passCondition": "both phase === 'victory' and phase === 'defeat' verified"
+      "id": "R4",
+      "points": 20,
+      "yes": "击倒八人胜利，生命归零失败，面板数据吻合"
     },
     {
-      "id": "RUB-05",
-      "category": "restart_cleanliness",
-      "check": "Pressing R / Play Again destroys leftover entities cleanly and resets wave=1, playerHp=120, energy=0, kills=0, score=0.",
-      "passCondition": "activeEntityCount === 4 && consoleErrors === 0 && pageErrors === 0"
+      "id": "R5",
+      "points": 15,
+      "yes": "暂停冻结，胜负后均能重开，120 生命、0 能量、0 得分、无旧特效或脚本报错"
     }
   ]
 }

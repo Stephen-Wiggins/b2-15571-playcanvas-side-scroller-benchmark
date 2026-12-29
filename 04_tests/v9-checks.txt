@@ -1,0 +1,36 @@
+node 04_tests/logic.mjs
+PASS R2 insufficient meter and 15-tick dodge
+PASS R1 bounds and R2 triple jab
+PASS R2/R3/R4 deterministic victory, boss attacks and immunity 2 blocked hits, 111 protected ticks
+PASS R4 holding heavy alone loses at default seed
+PASS R2 parry +20, held block costs 2
+PASS R2 launcher and airborne hit
+PASS R2 reduced heavy damage 20 and energy gain 14
+PASS R2 swing at 3/7, next-step dodge, guard, jump and reversal
+PASS R2 cut into jab, directional dash and no stray buffered hits
+PASS R4 held chase alone does not beat the boss
+PASS R1/R2 immediate pursuit, no running through targets during held strikes
+PASS R1 four taps, both diagonals, free movement after recovery
+PASS R2 same-frame, early, boundary and late double taps with no recovery gap
+
+node 04_tests/edges.mjs
+PASS reachable warning region, grid samples 393390
+PASS rear slash at -0.288 marked true damage 11
+PASS rear slash at -0.568 marked false damage 0
+PASS wall margins, opposing edges, normal and burst
+
+node 04_tests/guide.mjs
+PASS desktop key names, HP labels, guide open and resume, manual pause
+PASS small key names, HP labels, guide open and resume, manual pause
+PASS touch key names, HP labels, guide open and resume, manual pause
+PASS portrait key names, HP labels, guide open and resume, manual pause
+
+node 04_tests/feedback.mjs
+PASS both edges in gameplay
+PASS charged / spent button and status
+PASS concurrent damage numbers separated
+PASS boss warnings and no page errors
+
+node 04_tests/touch.mjs
+PASS diagonal + jab -2.7203591642039346 -0.5532516107221832 jab
+PASS reverse + release, no stuck input, no page errors

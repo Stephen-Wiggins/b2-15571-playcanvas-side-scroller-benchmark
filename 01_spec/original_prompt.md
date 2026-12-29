@@ -1,41 +1,28 @@
-# CyberMetro Strike (`#15571`) — 原始开发需求说明书（B2 PlayCanvas·横版格斗·困难）
+# #06559 · 题面与实施规格
 
-## 0. 项目定位与目标
-在单一公开仓库交付面向 **PlayCanvas `2.25.0`** 引擎的 2.5D 霓虹地铁站台横版清版格斗完整游戏 benchmark **CyberMetro Strike**：玩家操纵赛博格斗家在地下铁轨站台（横轴 `X ∈ [-9.0, 9.0]`、纵深走位带 `Z ∈ [-1.8, 1.8]`）沿三波递进清版，结合轻量连击、破防重击、滑铲闪避与必杀能量槽（Overdrive Super）迎战 **终极列车 Boss（Terminal Metro Express Sentinel）**。全部 3D 模型几何、霓虹材质、战斗特效与 Web Audio 音效均由代码实时生成，零外链商用资源。
+## 客户需求（按收到的原题记录转写）
 
----
+【需求】完整游戏开发题（引擎：PlayCanvas）：从原始需求出发做出可玩、可验收的游戏版本。  
+【本单玩法】横版格斗；难度：困难。  
+【每题须含】原始需求、起始工程或素材、可复现运行环境、参考成品。  
+【验收材料】优先同时给：1. 可执行测试程序（预设操作校验行为）；2. Agent 试玩方案（操作说明/目标/评分 rubric）。  
+【加分】设计改版记录、AI 开发轨迹、试玩反馈。  
+【权利与合规】素材、代码、成品来源可追溯，授权覆盖 AI 模型训练与评测并允许改写加工；不得含真实生产数据、有效凭证、个人隐私或无权对外交付的第三方内容；开源或购买素材须附来源与许可证。
 
-## 1. 核心工程需求与验收边界（`REQ-01` .. `REQ-05`）
+## 本题设计的可执行目标
 
-### `REQ-01` 2.5D 站台移动、滑铲闪避与实时受击判定
-- 玩家可通过 `WASD / 方向键`（及画面交互控制）在站台有效区间 `[-9.0, 9.0] × [-1.8, 1.8]` 平滑移动，人物朝向自动随水平输入切换。
-- **滑铲闪避（`Shift` / `K` / `Slide` 按钮）**：赋予短时高速水平位移及 **`360ms` 闪避无敌帧（`isInvincible === true`）**，期间免疫小怪与 Boss 常规近战碰撞扣血。
-- **连招与重击判定**：`J`（轻击快速三段连招，`18` 伤害）与 `U`（高硬直重踢，`32` 伤害）基于固定 `1/60s` 物理步长下的 2.5D AABB 重叠判定（`dx` 含攻击方向距离、`dz <= 0.95`），命中后实时扣减敌人生命值并触发击退与受击闪烁。
+从 02_starter_project 开始，在保留键位、读数和关卡难度的前提下完成护身判定与转场。参考实现为《潮斩》。下列数值为本作自定规则。
 
-### `REQ-02` 必杀能量槽（Overdrive Super）与 Wave 1 → 2 → Boss 串联推进
-- **必杀能量积累与扣减**：每次攻击命中稳定积累能量（轻击 `+15`、重击 `+25`、滑铲擦弹 `+10`），上限 `maxEnergy = 100`。
-- **Wave 串联与 Boss 触发**：
-  - Wave 1（`3` 名地铁暴徒与护盾机兵）全部清零后，系统**必须正确解锁并自动触发 Wave 2 刷怪点**（`3` 名重装警卫与快速突袭者）；
-  - Wave 2 全清后，**终极列车 Boss（`Terminal Metro Express Sentinel`，`bossMaxHp = 260`）** 伴随警示音效进场展开第 3 波决战（`totalWaves = 3`）。
-- **满槽清场扣减**：当 `energy >= 100` 时激活必杀技（`L` / `Overdrive` 按钮），精确扣减 `100` 能量（`energy -> 0`）、释放全屏冲击波清理普通小怪或对 Boss 造成高额破甲伤害（`110` 伤害）。
+| 编号 | 行为及达标条件 | 证据 |
+|---|---|---|
+| R1 舞台与移动 | PlayCanvas WebGL2 渲染关节式人物、立体码头、招式和灯光。方向键与 WASD 支持横轴 ±7、纵深 ±1.58。初始 1 人对 3 人。 | run 3D stage、movement 与 logic bounds |
+| R1 操作说明 | 六个动作按钮显示键名，区分单体和本波生命。H 或说明按钮可查看图例。查看期间停止战斗，关闭后返回原状态。 | guide 四种窗口与横竖屏截图 |
+| R1 画面反馈 | 左右贴墙时主角保持可见。能量满时显示必杀就绪，释放后收起。鬼将预警覆盖地面有效攻击范围。 | edges 位置采样与 feedback 浏览器回放 |
+| R2 战斗 | J 地面三段 9/9/15，U 重击 20。轻击每命中一人 +9，重击 +14，封顶 100。重甲减半轻击并四舍五入，轻击不打断。K 闪避 15 步，首次 15 步免伤。两次启动相隔不足 25 步时，后一次前 10 步免伤。可以提前点按一次 K 续闪，首段结束立即衔接。成功擦招 +10。I 满槽扣 100，最多 46 步无敌，第 19 步全场各 54 点，终局可以提前结束动作。攻击时可缓冲下一招。 | run dash、buffered、heavy、burst 与 logic 三连、无敌及伤害阻挡 |
+| R2 输入响应 | 地面空闲时 J 在第 3 步、U 在第 7 步出刀。重击起手后，按 K、按 F、空格或反向，分别在下一模拟步进入闪避、格挡、跳跃或转身。按住 J 无需方向输入即可接近目标。向前四次点按 J 或斜向连斩时，出招和收招后 5 步内不会从正面走穿同一攻击线上的敌人。横屏摇杆与招式可双指并用。 | logic 逐步回放、run 短按与换向、touch 多点触控 |
+| R2 空战与防御 | 第三斩可挑空未阵亡的无甲敌人。空格跳跃，近身可追击。高度大于 0.2 的空中普攻增伤 25%，最终结果四舍五入。F 正面格挡受到原伤害 25% 向上取整，起手 10 步内完美格挡免伤并 +20 能量。 | run launcher、air pursuit、held guard 与 logic parry |
+| R3 推进 | 3 名刀手与突袭者、4 名含重甲的敌军、430 生命鬼将。清场后自动过渡 42 步并回复至多 18。刀手与突袭者攻击 6，重甲卫 8。鬼将冲锋 12，斩击和震地 11，生命 ≤215 时加速，斩击与震地提高至 14。 | run wave 2、boss 与 logic 三种招式 |
+| R4 结算 | 玩家 120 生命。归零立即失败，活着击倒第 8 名敌人即胜。结算显示波次、击倒、最高连击、必杀次数、得分。终局特效清零。 | run victory、scoreboard、defeat |
+| R5 稳定性 | 每秒 60 个模拟步，暂停不走时。R 或结算按钮恢复 120 生命、首波、0 分、0 能量，清空指令和特效。无脚本错误、控制台错误或外网依赖。 | run pause、restart、reset、console and network |
 
-### `REQ-03` 必杀技期间强制无敌锁防打断（困难级核心边界防线）
-- 在必杀技释放持续窗口（`superDurationMs = 720ms`）内，系统**必须强制锁定 `isInvincible === true`（`superLocked = true`）**，确保小怪同步挥砍/冲撞**绝对不会打断必杀技结算或扣减玩家生命值**（`superInterruptedCount === 0`）。
-- 所有战斗时序、无敌帧倒计时、冷却计时与位移积分均基于固定 `1/60s` 仿真步长演化，杜绝帧率波动导致的穿透或漏判。
-
-### `REQ-04` `VICTORY` / `DEFEAT` 双终局精确判定
-- 玩家初始生命 `maxPlayerHp = 120`；当 `playerHp <= 0` 时立即终止推进并切入 **`DEFEAT`** 终局面板。
-- 当 Wave 3 终极列车 Boss 生命归零（`bossHp <= 0`）且 `enemies.length === 0 && playerHp > 0` 时立即切入 **`VICTORY`** 终局面板。
-- 结算面板展示的波次（`wave`）、击杀（`kills`）、得分（`score`）及必杀使用次数（`superUsedCount`）与实时游戏状态 100% 一致。
-
-### `REQ-05` 无头 SwiftShader 零报错运行与全量 Restart 清零
-- 纯前端 `PlayCanvas 2.25.0` + `TypeScript 5.8` + `Vite 6` 离线构建，支持 `?seed=20261227` 确定性随机种子，无外网请求。
-- 全程在无头 Chromium SwiftShader（`--use-gl=angle --use-angle=swiftshader`）运行期间必须保持 **`console.error === 0 && pageerror === 0`**。
-- 点击 **Restart**（或按 `R`）后，完整销毁上一局残留实体与计时器，全状态清零复原至初始基线：`phase === 'playing' && wave === 1 && playerHp === 120 && energy === 0 && kills === 0 && score === 0 && superUsedCount === 0 && superInterruptedCount === 0`。
-
----
-
-## 2. 只读调试探针规范（`window.__GAME_DEBUG__`）
-参考成品与起始工程均暴露只读对象 `window.__GAME_DEBUG__`：
-- `getState()` 返回：`{ seed, phase, wave, totalWaves, score, kills, energy, maxEnergy, playerHp, maxPlayerHp, playerX, playerZ, playerState, isInvincible, superUsedCount, superInterruptedCount, waveClearLockBug, bossHp, bossMaxHp, enemies, activeEntityCount, lastNotice, frameCount, glBackend }`
-- `getWorldScreenPos(x, y, z)` 利用 PlayCanvas `CameraComponent.worldToScreen()` 将 3D 站台坐标转为画布二维坐标。
+读数接口 window.__GAME_DEBUG__.getState() 返回脱离运行对象的副本。仅供核对。禁止改写状态、跳关或用调试器注入伤害。可在 URL 后添加 ?seed=6559 复现默认场次。

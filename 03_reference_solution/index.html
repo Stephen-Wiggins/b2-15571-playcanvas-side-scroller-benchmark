@@ -1,71 +1,41 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:," />
-    <title>CyberMetro Strike #15571 — PlayCanvas Side-Scroller</title>
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="game-canvas"></canvas>
-
-      <header class="hud-top">
-        <div class="fighter-card">
-          <div class="card-title">STRIKER-09 // CYBERMETRO</div>
-          <div class="bar-row">
-            <span class="bar-label">HP</span>
-            <div class="bar-track"><div id="hp-fill" class="bar-fill hp"></div></div>
-            <span id="hp-text" class="bar-val">120/120</span>
-          </div>
-          <div class="bar-row">
-            <span class="bar-label">SUPER</span>
-            <div class="bar-track"><div id="energy-fill" class="bar-fill energy"></div></div>
-            <span id="energy-text" class="bar-val">0/100</span>
-          </div>
-        </div>
-
-        <div class="wave-banner">
-          <div id="wave-label" class="wave-main">WAVE 1 / 3</div>
-          <div id="stats-line" class="stats-sub">SCORE 0 · KILLS 0 · SUPER 0</div>
-          <div id="notice-pill" class="notice-pill">Platform Ready — Clear All 3 Waves</div>
-        </div>
-
-        <div id="boss-card" class="boss-card hidden">
-          <div class="card-title boss-title">TERMINAL METRO BOSS</div>
-          <div class="bar-row">
-            <div class="bar-track boss-track"><div id="boss-hp-fill" class="bar-fill boss"></div></div>
-            <span id="boss-hp-text" class="bar-val">260/260</span>
-          </div>
-        </div>
-      </header>
-
-      <footer class="hud-bottom">
-        <div class="key-hints">
-          <span>WASD/Arrows: Move</span>
-          <span>J: Light Combo</span>
-          <span>U: Heavy Kick</span>
-          <span>K/Shift: Slide Dodge</span>
-          <span>L: Overdrive Super</span>
-          <span>R: Restart</span>
-        </div>
-        <div class="action-buttons">
-          <button id="btn-light" type="button" class="act-btn">Punch [J]</button>
-          <button id="btn-heavy" type="button" class="act-btn">Heavy [U]</button>
-          <button id="btn-slide" type="button" class="act-btn dodge">Slide [K]</button>
-          <button id="btn-super" type="button" class="act-btn super" disabled>SUPER [L]</button>
-          <button id="btn-restart" type="button" class="act-btn restart">Restart [R]</button>
-        </div>
-      </footer>
-
-      <div id="endgame-overlay" class="overlay hidden">
-        <div class="overlay-card">
-          <h1 id="overlay-title">VICTORY</h1>
-          <p id="overlay-summary" class="overlay-summary"></p>
-          <button id="btn-overlay-restart" type="button" class="act-btn super">Play Again [R]</button>
-        </div>
-      </div>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>潮斩 · TIDEFALL</title></head>
+<body><main id="arena">
+<div id="harbor"></div><canvas id="scene" width="1920" height="1080"></canvas><canvas aria-hidden="true" id="water" width="960" height="96"></canvas><div id="shade"></div>
+<div id="labels"></div><div id="pops"></div>
+<header>
+<section id="vitals"><div class="face" id="player"></div><div class="meters">
+<div class="line"><strong>岚　<span>浪人</span></strong><b id="life"></b></div><div class="bar"><div id="trail"></div><div id="hp"></div></div>
+<div class="bar thin"><div id="ki"></div></div><div class="line small"><span>潮汐能量</span><span id="power"></span></div></div></section>
+<section id="area"><small id="wave"></small><h2 id="location"></h2><div id="pips"></div></section>
+<section id="opponent"><div class="meters">
+<div class="line"><b id="evilHP"></b><strong id="opName"></strong></div><div class="bar"><div id="enemybar"></div></div>
+<div id="units"></div></div><div class="face" id="enemy"></div></section></header><section id="options"><div id="scoreBox"><small>SCORE</small><b id="score"></b></div>
+<button id="help" aria-haspopup="dialog" aria-keyshortcuts="H" title="按键与血条说明 (H)"><kbd>H</kbd> 按键说明</button><button id="audio" title="切换音效 (M)" aria-label="音效">♫</button><button id="pause" title="暂停 (P)" aria-label="暂停">Ⅱ</button></section>
+<div id="combo"></div><div id="banner"></div>
+<div id="special"></div><div id="panel"></div>
+<footer>
+<div id="stick" aria-label="移动摇杆"><i></i></div><div class="pad"><button data-key="left">◀</button><div><button data-key="up">▲</button><button data-key="down">▼</button></div><button data-key="right">▶</button><span><b>WASD</b> 或方向键<br>移动</span></div>
+<div class="moves"><button data-key="jump"><kbd>空格</kbd>跳跃</button><button data-key="guard"><kbd>F</kbd>格挡</button><button data-key="jab"><kbd>J</kbd>追斩</button><button data-key="cut"><kbd>U</kbd>重击</button><button data-key="dash"><kbd>K</kbd>闪避</button><button data-key="burst"><kbd>I</kbd>必杀<span id="charged" role="status"></span></button></div>
+</footer>
+<div id="quick"><strong>按住追斩，自动接近敌人</strong><br>敌人头顶是剩余生命。看到红色预警，<br>点格挡或闪避。横屏可放大战场。</div></main>
+<dialog id="guide" aria-labelledby="guide-title">
+<div class="guide-inner">
+<div class="guide-top"><h2 id="guide-title">按键与血条说明</h2><button id="back" autofocus>返回游戏</button></div>
+<div class="guide-grid">
+<div><kbd>WASD</kbd><span><b>移动</b>　也可使用方向键或摇杆</span></div>
+<div><kbd>J</kbd><span><b>追斩</b>　按住自动追敌，第三刀挑空</span></div>
+<div><kbd>空格</kbd><span><b>跳跃</b>　挑空后起跳，接 J 或 U</span></div>
+<div><kbd>U</kbd><span><b>重击</b>　破开重甲兵的防御</span></div>
+<div><kbd>F</kbd><span><b>格挡</b>　命中前一瞬按下可抵消伤害</span></div>
+<div><kbd>K</kbd><span><b>闪避</b>　穿过敌人，连按两次可续闪</span></div>
+<div><kbd>I</kbd><span><b>潮涌必杀</b>　青色能量满 100 时按 I 或 L</span></div>
+<div><kbd>P</kbd><span><b>暂停</b>　R 重开，M 开关音效</span></div>
+</div>
+<div class="legend">
+<div><i class="sample life"></i>左上橙条是你的生命</div>
+<div><i class="sample power"></i>青条是你的必杀能量</div>
+<div><i class="sample enemy"></i>头顶红条是单个敌人的剩余生命</div>
+<div><i class="sample enemy"></i>右上红条是本波敌人的总生命</div>
+</div>
+<div class="guide-foot">红色「！斩击」等字样表示敌人即将出招，按 F 格挡或 K 闪避。</div>
+</div></dialog><script type="module" src="./src/main.js"></script></body></html>

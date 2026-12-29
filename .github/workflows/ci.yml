@@ -1,4 +1,4 @@
-name: CI Verify CyberMetro Strike (B2 PlayCanvas Side-Scroller)
+name: CI Verify Tidefall 06559 (B2 PlayCanvas Side-Scroller)
 
 on:
   push:
@@ -20,37 +20,47 @@ jobs:
         run: |
           npm ci --prefix 03_reference_solution
           npm ci --prefix 02_starter_project
-          npm ci --prefix 04_tests
 
-      - name: TypeScript typecheck & Vite build
+      - name: Vite production builds (reference & starter)
         run: |
-          npm run --prefix 03_reference_solution typecheck
           npm run --prefix 03_reference_solution build
-          npm run --prefix 02_starter_project typecheck
           npm run --prefix 02_starter_project build
 
+      - name: Unit logic and boundary sweeps
+        run: |
+          node 04_tests/logic.mjs
+          node 04_tests/edges.mjs
+
       - name: Install Playwright Chromium for headless WebGL evaluation
-        working-directory: 04_tests
+        working-directory: 03_reference_solution
         run: npx playwright install --with-deps chromium
 
       - name: Negative Check — starter skeleton must fail E2E
         run: |
-          if node 04_tests/verify_e2e.mjs --target 02_starter_project --seed 20261227; then
+          if node 04_tests/run.mjs --starter; then
             echo "Expected starter project to fail E2E!"
             exit 1
           fi
 
-      - name: Positive Check — reference solution must pass all 5 REQs
-        run: node 04_tests/verify_e2e.mjs --target 03_reference_solution --seed 20261227 --strict --report 04_tests/req_coverage.json
+      - name: Positive Check — reference solution E2E (26 checks)
+        run: node 04_tests/run.mjs
 
-      - name: Provenance, license & uniqueness check
-        run: node 04_tests/provenance_dedup_check.mjs --strict
+      - name: Positive Check — standalone offline HTML E2E (26 checks)
+        run: node 04_tests/run.mjs Tidefall-06559.html
+
+      - name: Input, guide & feedback layout checks
+        run: |
+          node 04_tests/touch.mjs
+          node 04_tests/guide.mjs
+          node 04_tests/feedback.mjs
 
       - name: Upload verification screenshots & reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cybermetro-strike-15571-verification
+          name: tidefall-06559-15571-verification
           path: |
-            docs/screenshots/*.png
-            04_tests/req_coverage.json
-            04_tests/provenance_report.json
+            docs/*.png
+            04_tests/reference.json
+            04_tests/starter.json
+            04_tests/offline.json

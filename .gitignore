@@ -3,3 +3,6 @@ dist/
 *.local
 .DS_Store
 04_tests/*.log
+04_tests/reference.json
+04_tests/starter.json
+04_tests/offline.json
